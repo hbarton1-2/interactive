@@ -1,0 +1,63 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Where do people end up?</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+        <header>
+            <h1>
+               Young Adult Migration in the US
+            </h1>
+            Opportunity Insights at Harvard University used Census Data to track a cohort of children born in 1984-1992 measuring their childhood locations at age 16 and young adult locations at age 26. 
+            Using this data, we are able to gain insights into the patterns of the movement of young adults within the United States, including the probability of a 16 year old who lived in metro area A living in metro area B at 26, and vice versa.
+            The data also includes movement by race and parental income level, which allows for investigation of social and economic mobility in the United States.
+            The data is aggregated at the 1990 Census Commuting Zone level. Commuting zones reflect clusters of counties defined by where people live and work.
+        </header>
+
+        <div class = "main-grid">
+            <div id = "intro"> 
+                <h1>Can we guess...</h1>
+                <button class="choice" data-mode="destination">where you're from?</button>
+                <button class="choice" data-mode="origin">where you live now?</button>
+                
+            </div>
+            <div id="control-panel" hidden>
+                <h3 id="selection-title">Select the commuting zone you lived in at 16:</h3>
+                
+                <div class = "row"> 
+                    <div><label for="state-select">State</label>
+                    <select id = "state-select">State</select></div>
+                    <div><label for="cz-select">Commuting Zone</label>
+                    <select id="cz-select">Commuting Zone</select></div>
+                </div>
+                <div class = "row">
+                    <div><label for="race-select">Race</label>
+                    <select id = "race-select">Race</select></div>
+                    <div><label for="income-select">Parental Income</label>
+                    <select id = "income-select">Parental Income Quintile</select></div>
+                </div>
+
+                <button id = "submit-btn" type = "button">Submit</button>
+
+                <button id="restart" type="button">Start over</button>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+
+            <h2 id="headline"></h2>
+            <div id="main" class="graphs">
+                <div id="map" class="graph"></div>
+                <div id="legend"></div>
+                <div id="network" class="graph">
+                    <h3 id = "network-title" hidden>How commuting zones are connected</h3>
+                    <p id = "network-caption" hidden>Each circle is a commuting zone, <strong>sized by number of people in the sample</strong>. Zones are placed by how many people move between them, so places that exchange many people sit close together. Position does not show geography. Faint lines connect each zone to its five most common destinations.</p>
+                </div>
+            </div>
+
+            <script type="module" src="js-files/main.js"></script>
+        </div>
+    </body>
+</html>
