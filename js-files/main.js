@@ -8,7 +8,7 @@ const legend = createLegend("#legend");
 const ALL_RACES = ["Asian", "Black", "Hispanic", "Other", "White"];
 const ALL_INCOMES = ["1", "2", "3", "4", "5"];                    
 const state = {mode: "origin", cz:null, races: ALL_RACES, incomes: ALL_INCOMES, topN: 11}
-const czGeo = await d3.json("/data/czs.geojson"); 
+const czGeo = await d3.json("data/czs.geojson"); 
 
 // Initiate data and graphs
 await init();
