@@ -20,7 +20,7 @@ export async function init(){
     URL.revokeObjectURL(worker_url);
 
     // Fetch parquet
-    const url = new URL("../data/filtered_od.parquet", import.meta.url).href;
+    const url = new URL("data/filtered_od.parquet", import.meta.url).href;
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Could not load ${url}: ${res.status}`);
     const buf = new Uint8Array(await res.arrayBuffer());
