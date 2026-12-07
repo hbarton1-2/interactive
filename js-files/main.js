@@ -1,8 +1,8 @@
-import {init, getFlows, getNodes, getLayoutLinks} from "data.js";
-import {createMap} from "map.js";
-import {createNetwork} from "network.js";
-import { createLegend } from "legend.js";
-import { MODES } from "modes.js";
+import {init, getFlows, getNodes, getLayoutLinks} from "./data.js";
+import {createMap} from "./map.js";
+import {createNetwork} from "./network.js";
+import { createLegend } from "./legend.js";
+import { MODES } from "./modes.js";
 
 const legend = createLegend("#legend");
 const ALL_RACES = ["Asian", "Black", "Hispanic", "Other", "White"];
