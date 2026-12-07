@@ -71,6 +71,13 @@ body[data-stage="results"] #network-container h3, body[data-stage="results"] #ne
 #site-header h1 { font-size: clamp(1.8rem, 4vw, 3rem); }
 #site-header p { max-width: 100ch; margin: 0.5rem auto 0; font-size: 0.95rem; text-align: left; }
 
+#sources {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    font-size: 0.75rem;
+}
+
 #intro, #control-panel { display: none; }
 body[data-stage="intro"]  #intro         { display: block; }
 body[data-stage="choose"] #control-panel { display: flex; }

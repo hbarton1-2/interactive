@@ -1,12 +1,5 @@
 Post M2:
 - need to decide:
-    - additional intro work
-        - clarify instructions on selecting race and income
-    - add text for "guesses" and additional insight on cz
-        - there is a _% chance you still live in x. if you left, these are the top places you are likley to live in
-    - add graph for more insight on race and income
-        - some kind of animation would be cool, either dots or heatmap?
-    - need to figure out spacing on legend, network graph text, addtional text and graphs
     - label network graph czs on selection
     - reset dropdowns
 CITATIONS

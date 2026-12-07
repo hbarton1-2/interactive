@@ -53,16 +53,14 @@ export async function createMap(selector, czGeo, infobyId) {
             const id = +d.properties.cz;
             const info = infobyId.get(id);
             const r = byId.get(id);
-            const label = currentMode === "Origin"
-                ? "Chance of living here"
-                : "Chance of being from here";
+            let mapLabel = MODES[currentMode].mapLabel
 
             d3.select(this).raise().attr("stroke", "#000").attr("stroke-width", 2.5);
             tooltip
                 .style("visibility", "visible")
                 .html(`<strong>${info.cz_name}</strong>, ${info.state}<br/>` +
                     (selectedId === null ? "Select a commuting zone to see results"
-                    : r ? `${label}: ${(r.prob * 100).toFixed(1)}%<br>People: ${Math.round(r.n).toLocaleString()}`
+                    : r ? `${mapLabel}: ${(r.prob * 100).toFixed(1)}%<br>People: ${Math.round(r.n).toLocaleString()}`
                         : "No observed flow for this selection"));
         })
         .on("mousemove", function (event) {
@@ -97,6 +95,7 @@ export async function createMap(selector, czGeo, infobyId) {
         byId = new Map(rows.map(r => [r.id, r]));
         currentMode = mode;
         selectedId = selected;
+        
         const color = d3.scaleSequentialSqrt(d3.interpolateRgbBasis(palette.ramp))
             .domain([0, maxProb]);
         const geoIds = new Set(czGeo.features.map(f => +f.properties.cz));

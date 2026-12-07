@@ -164,13 +164,11 @@ async function update() {
     const rows = await getFlows(snapshot);
     const leavers = rows.filter(r => r.id !== state.cz);
     const maxProb = d3.max(leavers, r => r.prob) || 1;
-    console.log("rows:", rows.length, "stale:", snapshot.cz !== state.cz || snapshot.mode !== state.mode);
     
     // ignore stale results if the user changed something while the query ran
     if (snapshot.cz !== state.cz || snapshot.mode !== state.mode) return;
     
     setHeadline()
-    console.log("calling renderSummary");
     renderSummary(rows);
 
     map.update(state.cz, rows, state.mode, maxProb);

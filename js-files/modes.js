@@ -7,7 +7,7 @@ export const MODES = {
     top: (name, pct, same) => same
     ? `Our best guess: you grew up right here in ${name} (${pct}).`
     : `Our best guess: you grew up in ${name} (${pct}).`,
-  next: "Next most likely places you grew up:",
+    next: "Next most likely places you grew up:",
   },
   origin: {
     prompt: "Where did you grow up?",
