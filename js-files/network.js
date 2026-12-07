@@ -1,6 +1,7 @@
 import { palette } from "./palette.js";
+import { MODES } from "./modes.js";
 
-export function createNetwork(selector, nodes, layoutLinks) {
+export function createNetwork(selector, nodes, layoutLinks, infobyId) {
     const width = 850;
     const height = 700;
     const svg = d3.select(selector)
@@ -23,7 +24,7 @@ export function createNetwork(selector, nodes, layoutLinks) {
             const m = r(d.pop) + 12;                         
             d.x = Math.max(m, Math.min(width - m, d.x));
             d.y = Math.max(m, Math.min(height - m, d.y));
-  }
+        }
     }
 
     const baseLayer = svg.append("g").attr("pointer-events", "none");
@@ -38,6 +39,7 @@ export function createNetwork(selector, nodes, layoutLinks) {
     
     const tooltip = d3.select("#network")
         .append("div")
+        .attr("class", "tooltip")
         .style("position", "absolute")
         .style("visibility", "hidden")
         .style("background", "#fff")
@@ -45,7 +47,11 @@ export function createNetwork(selector, nodes, layoutLinks) {
         .style("padding", "6px 10px")
         .style("pointer-events", "none");
 
-    const edgeLayer = svg.append("g")
+    let byId = new Map();   
+    let currentMode = "origin";
+    let selectedId = null;
+
+    const edgeLayer = svg.append("g").attr("pointer-events", "none");
 
     const circles = svg.append("g")
         .selectAll("circle")
@@ -54,65 +60,68 @@ export function createNetwork(selector, nodes, layoutLinks) {
         .attr("cx", d => d.x)
         .attr("cy", d => d.y)
         .attr("r", d => r(d.pop))
-        .attr("fill", "#bbb").attr("opacity", 0.8)
-        .on("mouseover", function (event, d) {
-            d3.select(this).attr("stroke", "#000");
+        .attr("fill", palette.nodataNetwork).attr("opacity", 0.8)
+        .on("mouseenter", function (event, d) {
+            d3.select(this).interrupt().attr("stroke", "#000");
             tooltip
                 .style("visibility", "visible")
-                .html(`<strong>${d.cz_name},</strong><br/>${d.state}`)
         })
-        .on("mousemove", function (event) {
-            const tooltipWidth = tooltip.node().getBoundingClientRect().width;
-            let leftPos = event.pageX + 20;
-            if (leftPos + tooltipWidth  > window.innerWidth) {
-                leftPos = event.pageX - tooltipWidth - 10;
-            }
+        .on("mousemove", function (event, d) {
+            const box = document.querySelector("#network").getBoundingClientRect();
+            const info = infobyId.get(d.id);
+            const row = byId.get(d.id);
+            const name = info ? `${info.cz_name}, ${info.state}` : `CZ ${d.id}`;
+
+            const body = selectedId === null
+                ? `People in sample: ${Math.round(d.pop).toLocaleString()}`
+                : row
+                    ? `${MODES[currentMode].mapLabel}: ${(row.prob * 100).toFixed(1)}%`
+                    : (d.id === selectedId ? "Selected" : "Not in the top results");
 
             tooltip
-                .style("top", `${event.pageY - 35}px`)
-                .style("left", `${leftPos}px`)
+                .html(`<strong>${name},</strong><br/>${body}`)
+                .style("left", (event.clientX - box.left - 12) + "px")
+                .style("top",  (event.clientY - box.top  + 18) + "px");
         })
-        .on("mouseout", function() {
-            d3.select(this).attr("stroke-width", 0);
+        .on("mouseleave", function(event, d) {
+            d3.select(this).attr("stroke", d.id === selectedId ? "#000" : null)
             tooltip.style("visibility", "hidden");
         });
     
-    //  circles.call(d3.drag()
-    //     .on("start", dragstarted)
-    //     .on("drag", dragged)
-    //     .on("end", dragended));
-    
-    //     // Reheat the simulation when drag starts, and fix the subject position.
-    // function dragstarted(event) {
-    //     if (!event.active) sim.alphaTarget(0.3).restart();
-    //     event.subject.fx = event.subject.x;
-    //     event.subject.fy = event.subject.y;
-    // }
+    let hoverCb = () => {};
+    const nodeOpacity = d => selectedId === null ? 0.8
+                        : d.id === selectedId || byId.has(d.id) ? 1 : 0.12;
+    const nodeStroke  = d => d.id === selectedId ? "#000" : null;
+    const nodeStrokeW = d => d.id === selectedId ? 2 : null;
 
-    // // Update the subject (dragged node) position during drag.
-    // function dragged(event) {
-    //     event.subject.fx = event.x;
-    //     event.subject.fy = event.y;
-    // }
+    circles
+        .on("mouseenter.link", (e, d) => hoverCb(d.id))
+        .on("mouseleave.link", () => hoverCb(null));
 
-    // // Restore the target alpha so the simulation cools after dragging ends.
-    // // Unfix the subject position now that it’s no longer being dragged.
-    // function dragended(event) {
-    //     if (!event.active) sim.alphaTarget(0);
-    //     event.subject.fx = null;
-    //     event.subject.fy = null;
-    // }
+    function highlight(id) {
+        circles.filter(d => d.id === id)
+            .interrupt().raise()
+            .attr("opacity", 1).attr("stroke", "#000").attr("stroke-width", 2.5);
+        }
 
-    const byId = new Map(nodes.map(d => [d.id, d]));
+    function unhighlight() {
+        circles
+            .attr("stroke", nodeStroke).attr("stroke-width", nodeStrokeW);
+        }
     
     function reset() {
+        byId = new Map(); 
+        selectedId = null;
         baseEdges.transition().duration(400).attr("stroke-opacity", 0.25);
         circles.attr("fill", "#bbb").attr("opacity", 0.8).attr("stroke", null);
         edgeLayer.selectAll("*").remove();
     }
 
     function update(selected, rows, mode, maxProb) {
-        baseEdges.transition().duration(400).attr("stroke-opacity", 0.03);
+        byId = new Map(rows.map(r => [r.id, r]));
+        currentMode = mode;
+        selectedId = selected;
+        baseEdges.transition().duration(400).attr("stroke-opacity", 0.07);
 
         const top = new Map(rows.map(d => [d.id, d]));
         const leavers = rows.filter(r => r.id !== selected)
@@ -121,25 +130,26 @@ export function createNetwork(selector, nodes, layoutLinks) {
 
         circles.transition()
             .duration(400)
-            .attr("opactity", d => d.id === selected || top.has(d.id) ? 1 : 0.1)            
+            .attr("opactity", nodeOpacity)            
             .attr("fill", d => d.id === selected ? palette.selected 
-                : top.has(d.id) ? color(top.get(d.id).prob) : palette.nodata)
-            .attr("stroke", d=> d.id === selected ? "#000" : null)
-            .attr("stroke-width", 2);
+                : top.has(d.id) ? color(top.get(d.id).prob) : palette.nodataNetwork)
+            .attr("stroke", nodeStroke)
+            .attr("stroke-width", nodeStrokeW);
 
-        const s = byId.get(selected);
+        const s = infobyId.get(selected);
         edgeLayer.selectAll("line")
-            .data(rows.filter(d => byId.has(d.id)), d => d.id)
+            .data(rows.filter(d => infobyId.has(d.id)), d => d.id)
             .join("line")
-            .attr("x1", d => mode === "origin" ? s.x : byId.get(d.id).x)
-            .attr("y1", d => mode === "origin" ? s.y : byId.get(d.id).y)
-            .attr("x2", d => mode === "origin" ? byId.get(d.id).x : s.x)
-            .attr("y2", d => mode === "origin" ? byId.get(d.id).y : s.y)
+            .attr("class", "flow")
+            .attr("x1", d => mode === "origin" ? s.x : infobyId.get(d.id).x)
+            .attr("y1", d => mode === "origin" ? s.y : infobyId.get(d.id).y)
+            .attr("x2", d => mode === "origin" ? infobyId.get(d.id).x : s.x)
+            .attr("y2", d => mode === "origin" ? infobyId.get(d.id).y : s.y)
             .attr("stroke", "#000").attr("stroke-opacity", 0.5)
-            .attr("stroke-width", d => 0.5 + 6 * d.prob); 
+            .attr("stroke-width", d => 1 + 6 * d.prob); 
     
     }
 
-    return {update, reset};
+    return {update, reset, highlight, unhighlight, onHover: fn => { hoverCb = fn; }};
 
 }

@@ -21,7 +21,7 @@ export async function createMap(selector, czGeo, infobyId) {
     let currentMode = "origin";
     let selectedId = null;
 
-    // Tooltip div
+    // Tooltip div 
     const tooltip = d3.select("#map")
         .append("div")
         .style("position", "absolute")
@@ -57,7 +57,7 @@ export async function createMap(selector, czGeo, infobyId) {
                 ? "Chance of living here"
                 : "Chance of being from here";
 
-            d3.select(this).attr("stroke", "#000");
+            d3.select(this).raise().attr("stroke", "#000").attr("stroke-width", 2.5);
             tooltip
                 .style("visibility", "visible")
                 .html(`<strong>${info.cz_name}</strong>, ${info.state}<br/>` +
@@ -70,10 +70,28 @@ export async function createMap(selector, czGeo, infobyId) {
                 .style("top", `${event.pageY - 35}px`)
                 .style("left", `${event.pageX + 20}px`);
         })
-        .on("mouseout", function() {
-            d3.select(this).attr("stroke", "#fff");
+        .on("mouseleave", function() {
+            d3.select(this).attr("stroke", baseStroke).attr("stroke-width", baseWidth);
             tooltip.style("visibility", "hidden");
         });
+
+    let hoverCb = () => {};
+    const baseStroke = d => +d.properties.cz === selectedId ? "#000" : "#fff";
+    const baseWidth  = d => +d.properties.cz === selectedId ? 1.5 : 0.2;
+
+    paths
+        .on("mouseenter.link", (e,d) => hoverCb(+d.properties.cz))
+        .on("mouseleave.link", () => hoverCb(null));
+
+    function highlight(id) {
+        paths.filter(d => +d.properties.cz === id)
+            .interrupt().raise()
+            .attr("stroke", "#000").attr("stroke-width", 2.5);
+        }
+
+    function unhighlight() {
+        paths.attr("stroke", baseStroke).attr("stroke-width", baseWidth);
+        }
 
     function update(selected, rows, mode, maxProb) {
         byId = new Map(rows.map(r => [r.id, r]));
@@ -91,9 +109,9 @@ export async function createMap(selector, czGeo, infobyId) {
                 const r = byId.get(+d.properties.cz);
                 return r ? color(r.prob) : palette.nodata;
             })
-            .attr("stroke", d => +d.properties.cz === selected ? "#000" : "#fff")
-            .attr("stroke-width", d => +d.properties.cz === selected ? 1.5 : 0.2);
+            .attr("stroke", baseStroke)
+            .attr("stroke-width", baseWidth);
     }
     function reset() { byId = new Map(); selectedId = null; paths.attr("fill", "#ddd").attr("stroke", "#fff").attr("stroke-width", 0.2); }
-    return {update, reset, paths};
+    return {update, reset, paths, highlight, unhighlight, onHover: fn => { hoverCb = fn; } };
 }

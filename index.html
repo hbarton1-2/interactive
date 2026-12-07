@@ -1,63 +1,72 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
     <head>
         <meta charset="utf-8">
         <title>Where do people end up?</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="stylesheet" href="style.css">
+        <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
     </head>
 
-    <body>
-        <header>
-            <h1>
-               Young Adult Migration in the US
-            </h1>
-            Opportunity Insights at Harvard University used Census Data to track a cohort of children born in 1984-1992 measuring their childhood locations at age 16 and young adult locations at age 26. 
-            Using this data, we are able to gain insights into the patterns of the movement of young adults within the United States, including the probability of a 16 year old who lived in metro area A living in metro area B at 26, and vice versa.
-            The data also includes movement by race and parental income level, which allows for investigation of social and economic mobility in the United States.
-            The data is aggregated at the 1990 Census Commuting Zone level. Commuting zones reflect clusters of counties defined by where people live and work.
-        </header>
-
-        <div class = "main-grid">
-            <div id = "intro"> 
-                <h1>Can we guess...</h1>
-                <button class="choice" data-mode="destination">where you're from?</button>
-                <button class="choice" data-mode="origin">where you live now?</button>
-                
-            </div>
-            <div id="control-panel" hidden>
-                <h3 id="selection-title">Select the commuting zone you lived in at 16:</h3>
-                
-                <div class = "row"> 
-                    <div><label for="state-select">State</label>
-                    <select id = "state-select">State</select></div>
-                    <div><label for="cz-select">Commuting Zone</label>
-                    <select id="cz-select">Commuting Zone</select></div>
+    <body data-stage="intro">
+        <main class="stage">
+            <section class="graphs">
+                <div id="map-container">
+                    <div id="map"></div>
+                    <div id="summary"></div>
                 </div>
-                <div class = "row">
-                    <div><label for="race-select">Race</label>
-                    <select id = "race-select">Race</select></div>
-                    <div><label for="income-select">Parental Income</label>
-                    <select id = "income-select">Parental Income Quintile</select></div>
+                <div id="network-container">
+                    <div id="network"></div>
+                    <h3 id="network-title">How commuting zones are connected</h3>
+                    <p id="network-caption">Each circle is a commuting zone, <strong>sized by number of people in the sample</strong>. Zones are placed by how many people move between them, so places that exchange many people sit close together. Position does not show geography. Faint lines connect each zone to its five most common destinations.</p>
                 </div>
+            </section>
+            
+            <section id="overlay">
+                <header id="site-header">
+                    <h1>Young Adult Migration in the US</h1>
+                    <p>Opportunity Insights at Harvard University used Census Data to track a cohort of children born in 1984-1992 measuring their childhood locations at age 16 and young adult locations at age 26. 
+                    Using this data, we are able to gain insights into the patterns of the movement of young adults within the United States, including the probability of a 16 year old who lived in metro area A living in metro area B at 26, and vice versa.
+                    The data also includes movement by race and parental income level, which allows for investigation of social and economic mobility in the United States.
+                    The data is aggregated at the 1990 Census Commuting Zone level. Commuting zones reflect clusters of counties defined by where people live and work.
+                    </p>
+                </header>
+                <div id = "intro"> 
+                    <h2>Can we guess...</h2>
+                    <button class="choice" data-mode="destination">where you're from?</button>
+                    <button class="choice" data-mode="origin">where you live now?</button>
+                </div>
+                <div id="control-panel">
+                    <h3 id="selection-title">Select the commuting zone you lived in at 16:</h3>
+                    <ul>
+                        <li>Want to be more specific? Select race and parental income percentile.</li>
+                        <li>Not from the US? Start with high inflow/outflow zones like Denver, Colorado or Austin, Texas.</li>
+                    </ul>
+                    <div class = "row"> 
+                        <div><label for="state-select">State</label>
+                        <select id = "state-select"></select></div>
+                        <div><label for="cz-select">Commuting Zone</label>
+                        <select id="cz-select"></select></div>
+                    </div>
+                    <div class = "row">
+                        <div><label for="race-select">Race</label>
+                        <select id = "race-select">Race</select></div>
+                        <div><label for="income-select">Parental Income</label>
+                        <select id = "income-select">Parental Income Quintile</select></div>
+                    </div>
 
-                <button id = "submit-btn" type = "button">Submit</button>
+                    <button id = "submit-btn" type = "button">Submit</button>
+                </div>
+            </section>
 
+            <div id="results-bar">
+                <h2 id="headline"></h2>
+                <div id="legend"></div>
+                <button id="change-selection" type="button">Change selection</button>
                 <button id="restart" type="button">Start over</button>
             </div>
-
-            <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-            <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-
-            <h2 id="headline"></h2>
-            <div id="main" class="graphs">
-                <div id="map" class="graph"></div>
-                <div id="legend"></div>
-                <div id="network" class="graph">
-                    <h3 id = "network-title" hidden>How commuting zones are connected</h3>
-                    <p id = "network-caption" hidden>Each circle is a commuting zone, <strong>sized by number of people in the sample</strong>. Zones are placed by how many people move between them, so places that exchange many people sit close together. Position does not show geography. Faint lines connect each zone to its five most common destinations.</p>
-                </div>
-            </div>
-
-            <script type="module" src="js-files/main.js"></script>
-        </div>
+        </main>
+        <script type="module" src="js-files/main.js"></script>
     </body>
 </html>

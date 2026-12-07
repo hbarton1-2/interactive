@@ -70,7 +70,6 @@ export async function getFlows({mode, cz, races, incomes}) {
 }
 
 export async function getNodes() {
-    // n as population?
   const res = await conn.query(`
     SELECT o_cz AS id, ANY_VALUE(o_cz_name) AS cz_name, ANY_VALUE(o_state_name) AS state, SUM(n)::DOUBLE AS pop
     FROM flows GROUP BY o_cz`);
@@ -84,4 +83,30 @@ export async function getLayoutLinks() {
     GROUP BY o_cz, d_cz
     QUALIFY ROW_NUMBER() OVER (PARTITION BY o_cz ORDER BY SUM(n) DESC) <= 5`);
   return res.toArray().map(r => r.toJSON());
+}
+
+export async function getStats() {
+    const from = mode === "origin" ? "o_cz" : "d_cz";
+    const to = mode === "origin" ? "d_cz" : "o_cz"; 
+    const toState = mode == "origin" ? "d_state_name" : "o_state_name";
+    const total = mode === "origin" ? "n_tot_o" : "n_tot_d";
+
+    const res = await conn.query(`
+        WITH sel AS (
+            SELECT * FROM flows
+            WHERE ${from} = ?
+            ),
+        denom AS (
+            SELECT sum(t) AS d
+            FROM (SELECT ANY_VALUE(${total}) AS t FROM sel GROUP BY race, income_quintile)
+            )
+        SELECT ${to} AS id, 
+            ANY_VALUE(${toState}) AS state,
+            SUM(n)::DOUBLE AS n,
+            SUM(n) / (SELECT d FROM denom) AS prob
+        FROM sel 
+        GROUP BY ${to}
+        ORDER BY prob DESC
+        `);
+    return res.toArray().map(r => r.toJSON());
 }

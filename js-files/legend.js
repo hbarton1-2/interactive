@@ -21,7 +21,7 @@ export function createLegend(selector) {
     svg.append("rect").attr("x", m.left).attr("y", m.top)
         .attr("width", w).attr("height", h).attr("fill", `url(#${gid})`);
 
-    const axis = svg.append("g").attr("transform", `translate(${m.left},${m.top + h})`)
+    const axis = svg.append("g").attr("transform", `translate(${m.left + 1},${m.top + h})`)
         .attr("font-size", 10);
 
     const keys = svg.append("g").attr("transform", `translate(${m.left},${m.top + h + 24})`);

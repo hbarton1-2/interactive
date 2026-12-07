@@ -1,25 +1,28 @@
-- tooltips
-    mostly done, need to fix strokes on map
-- remove stayers from choropleth 
-    mostly done, make selected cz black?
-- rework network graph: better fit on screen and show more links? zoom on selections
-    kind of done, still no zoom, not sure what to add?
+Post M2:
+- need to decide:
+    - additional intro work
+        - clarify instructions on selecting race and income
+    - add text for "guesses" and additional insight on cz
+        - there is a _% chance you still live in x. if you left, these are the top places you are likley to live in
+    - add graph for more insight on race and income
+        - some kind of animation would be cool, either dots or heatmap?
+    - need to figure out spacing on legend, network graph text, addtional text and graphs
+    - label network graph czs on selection
+    - reset dropdowns
+CITATIONS
+
 
 Admin
 - site work: title, other graphs, descriptions, citations
 - css 
-- change income quintiles to percentages
-- youth population or total population?
 
 more ideas
-- color selected cz red/highlighted differently from scale
-    done    
 - show descriptive stats about the selected CZ
     - text under selection that says percentage stayed, and top destinations for leavers 
 - color unselected based on outflows/inflows? maybe seperate network graph for that?
     - keep network graph but put axis on outflow and inflow
 - narrative elements
-    - 
+    - animated flows in network graph? 
 
 Critique Notes
 Starting points in case user doesn’t know where to start 
